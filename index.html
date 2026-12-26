@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TikLoad — TikTok Video Optimizer &amp; Analyzer</title>
+  <meta name="description" content="TikLoad — Optimize MP4/MOV videos to reduce TikTok compression, analyze TikTok links, manage user tiers, and configure your own backend API.">
+  <meta name="theme-color" content="#050506">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="assets/shared.css">
+</head>
+<body>
+
+<nav class="top-nav">
+  <a class="nav-logo" href="#dashboard" data-view-link="dashboard">
+    <img class="nav-logo-glyph" src="assets/logo.svg" alt="TikLoad">
+    <span data-brand-method>TikLoad Method</span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link" href="#dashboard" data-nav="dashboard" data-view-link="dashboard">Dashboard</a>
+    <a class="nav-link" href="#howto" data-nav="howto" data-view-link="howto">How to Use</a>
+    <a class="nav-link active" href="#patcher" data-nav="patcher" data-view-link="patcher">TikTok Optimizer</a>
+    <a class="nav-link" href="#analytics" data-nav="analytics" data-view-link="analytics">Analytics</a>
+    <a class="nav-link" href="#tiers" data-nav="tiers" data-view-link="tiers">Tiers</a>
+    <a class="nav-link" href="#admin" data-nav="admin" data-view-link="admin">Admin</a>
+  </div>
+  <div class="nav-right">
+    <span class="nav-mode-pill" id="nav-mode-pill">API: DEMO</span>
+    <span class="nav-ver" data-brand-ver>v2.0</span>
+    <div class="usage-pill" id="nav-usage" style="display:none"></div>
+    <div class="nav-user" id="nav-user" style="display:none">
+      <span class="nav-user-name" id="nav-user-name"></span>
+      <span class="nav-user-tier" id="nav-user-tier"></span>
+    </div>
+    <button class="btn-ghost" id="btn-logout" style="display:none">Logout</button>
+  </div>
+  <a class="bn-item bn-signin" id="bn-login" href="#login" role="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 12h9"></path><path d="m8.5 8.5 3.5 3.5-3.5 3.5"></path><path d="M15 4h3.5A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5H15"></path>
+    </svg>
+    <span>Sign in</span>
+  </a>
+</nav>
+
+<div class="page">
+
+  <a class="enh-banner" href="#tiers" data-view-link="tiers">
+    <span class="enh-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+      </svg>
+    </span>
+    <span class="enh-txt">
+      <span class="enh-title"><span data-brand-name>TikLoad</span> AI Enhancer<span class="enh-new">New</span></span>
+      <span class="enh-sub">Enhance &amp; Upscale videos, Frame Generation, SDR to HDR Convert, up to 4K 120 FPS.</span>
+    </span>
+    <span class="enh-cta">Explore Tiers
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h13M13 6l6 6-6 6"></path>
+      </svg>
+    </span>
+  </a>
+
+  <!-- ══════════════ VIEW: DASHBOARD ══════════════ -->
+  <section class="view" data-view="dashboard">
+    <header class="page-hero container">
+      <div class="hero-badge"><i></i><span data-brand-method>TikLoad Method</span> · Engine v2</div>
+      <h1>Dashboard<span>.</span></h1>
+      <p class="hero-sub">Live platform stats · engine status · your tier · quality compare</p>
+      <div class="welcome-row">
+        <span class="welcome-chip" id="welcome-chip" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          WELCOME BACK, <b id="tier-user"></b>
+        </span>
+        <span class="welcome-chip mono" id="hero-date">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          Today
+        </span>
+        <div id="hero-login">
+          <div class="login-choices">
+            <button class="btn btn-discord" type="button" data-auth-provider="discord">
+              <svg class="dl-logo" viewBox="0 0 127.14 96.36" aria-hidden="true"><path fill="currentColor" d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0 105.89 105.89 0 0 0 19.39 8.09C2.79 32.65-1.71 56.6.54 80.21A105.73 105.73 0 0 0 32.71 96.36a77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1A105.25 105.25 0 0 0 126.6 80.22C129.24 52.84 122.09 29.11 107.7 8.07ZM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53 48.84 65.69 42.45 65.69Zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.45-12.74S96.23 46 96.12 53 91.08 65.69 84.69 65.69Z"></path></svg>
+              Sign in with Discord
+            </button>
+            <button class="btn btn-tg" type="button" data-auth-provider="telegram">
+              <svg class="dl-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"></path></svg>
+              Sign in with Telegram
+            </button>
+            <button class="btn btn-google" type="button" data-auth-provider="google">
+              <svg class="dl-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path></svg>
+              Sign in with Google
+            </button>
+            <button class="btn btn-mail" type="button" data-open-email-login="1">
+              <svg class="dl-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2.5"></rect><path d="m3 6 9 7 9-7"></path></svg>
+              Sign in with Email
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="section">
+        <div class="section-kicker">Platform</div>
+        <div class="section-title">Live Stats</div>
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="kpi-top">
+              <div class="kpi-label">Total optimizations</div>
+              <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg></div>
+            </div>
+            <div class="kpi-value" id="kpi-patches">0</div>
+            <div class="kpi-foot">ALL TIME · ALL USERS</div>
+          </div>
+          <div class="card">
+            <div class="kpi-top">
+              <div class="kpi-label">Users registered</div>
+              <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></div>
+            </div>
+            <div class="kpi-value" id="kpi-users">0</div>
+            <div class="kpi-foot">DISCORD, TELEGRAM &amp; EMAIL ACCOUNTS</div>
+          </div>
+          <div class="card">
+            <div class="kpi-top">
+              <div class="kpi-label">Optimizations today</div>
+              <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+            </div>
+            <div class="kpi-value" id="kpi-today">0</div>
+            <div class="kpi-foot" id="kpi-today-foot">—</div>
+          </div>
+          <div class="card">
+            <div class="kpi-top">
+              <div class="kpi-label">Engine status</div>
+              <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect></svg></div>
+            </div>
+            <div class="engine-status">
+              <span class="status-dot" id="eng-dot"></span>
+              <span class="status-text" id="eng-text">ONLINE</span>
+            </div>
+            <div class="engine-meta">
+              <span id="eng-version">TIKLOAD ENGINE v2.0</span>
+              <span id="eng-uptime">UPTIME —</span>
+              <span id="eng-last">LAST: —</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-kicker">Account</div>
+        <div class="section-title">Your Tier</div>
+        <div class="tier-banner">
+          <div class="tier-banner-left">
+            <div>
+              <div class="tier-banner-label">Current tier</div>
+              <div class="tier-banner-name" id="tier-name2">—</div>
+            </div>
+            <div class="tier-banner-specs">
+              <span id="tier-mb">—</span>
+              <span id="tier-res">—</span>
+              <span id="tier-fps">—</span>
+            </div>
+          </div>
+          <div class="patch-bar">
+            <div class="pb-label"><span id="pb-text"></span><span id="pb-sub">Synced with account</span></div>
+            <div class="pb-track"><div class="pb-fill" id="pb-fill"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="cmp-hero">
+          <h2>See the difference</h2>
+          <p>The exact same clip, before and after. Drag the handle to compare.</p>
+        </div>
+        <div class="cmp-stage">
+          <div class="phone-frame">
+            <div class="cmp" id="cmp" style="--pos:50%">
+              <div class="cmp-layer cmp-b">
+                <div class="cmp-scene">
+                  <span class="cmp-scene-badge">TikLoad Optimized</span>
+                  <div class="cmp-scene-title">4K 120FPS<br>CRISP</div>
+                  <div class="cmp-scene-sub">Bitrate preserved · zero macroblocking · HDR10 &amp; Dolby Vision metadata intact</div>
+                </div>
+              </div>
+              <div class="cmp-layer cmp-a">
+                <div class="cmp-scene">
+                  <span class="cmp-scene-badge">Standard Upload</span>
+                  <div class="cmp-scene-title">540P 30FPS<br>COMPRESSED</div>
+                  <div class="cmp-scene-sub">Heavy platform re-encode · softness &amp; frame drops</div>
+                </div>
+              </div>
+              <video class="cmp-video cmp-v-b" id="vid-b" muted loop playsinline style="display:none"></video>
+              <video class="cmp-video cmp-v-a" id="vid-a" muted loop playsinline style="display:none"></video>
+              <span class="cmp-tag a">Before · 540p 30fps</span>
+              <span class="cmp-tag b">After · 4K 120fps</span>
+              <div class="cmp-line"></div>
+              <div class="cmp-hand" id="cmp-hand" role="slider" tabindex="0" aria-label="Video quality comparison slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 7 4 12 9 17"></polyline><polyline points="15 7 20 12 15 17"></polyline></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="faq container">
+        <div class="section-kicker">Help</div>
+        <div class="section-title">Frequently Asked Questions</div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">What does the TikLoad Optimizer actually do?<span class="faq-caret">&#9652;</span></button>
+          <div class="faq-a">It optimizes the MP4/MOV container atoms and key metadata so TikTok applies minimal recompression while preserving your source resolution and frame rate.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">TikTok still compressed my video. Why?<span class="faq-caret">&#9652;</span></button>
+          <div class="faq-a">After optimizing, upload the file directly without adding in-app trims, stickers, or filters, and keep visibility set to Public with Upload HD enabled.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">What formats and bitrate work best?<span class="faq-caret">&#9652;</span></button>
+          <div class="faq-a">Use MP4 or MOV (H.264 or H.265/HEVC) with audio at 10-30 Mbps (up to 40 Mbps for 4K 120 FPS).</div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ══════════════ VIEW: PATCHER (DEFAULT) ══════════════ -->
+  <section class="view active" data-view="patcher">
+    <header class="page-hero container">
+      <div class="hero-badge"><i></i><span data-brand-name>TikLoad</span> · TikTok Optimizer</div>
+      <h1>TikTok Optimizer<span>.</span></h1>
+      <p class="hero-sub">
+        <span class="rtx-desk">Run an optimization to bypass TikTok compression. No quality loss.</span>
+        <span class="rtx-mob">Bypass TikTok compression. Upload full quality</span>
+      </p>
+      <div class="hdr-row">
+        <span class="hdr-badge">HDR 10</span>
+        <span class="dv-badge">Dolby Vision</span>
+        <span class="hdr-supported">Supported</span>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="section">
+        <div class="section-kicker">TikLoad Engine</div>
+        <div class="section-title">Bypass TikTok Compression</div>
+
+        <div class="patcher-card">
+          <div class="engine-switch" role="tablist" aria-label="Patcher engine">
+            <button class="engine-tab is-active" type="button" role="tab" data-engine="orig" aria-selected="true">
+              <span class="engine-tab-name">TikLoad Engine</span>
+              <span class="engine-tab-tag">(Original)</span>
+            </button>
+            <button class="engine-tab" type="button" role="tab" data-engine="ffmpeg" aria-selected="false">
+              <span class="engine-tab-name">TikLoad Engine</span>
+              <span class="engine-tab-tag">(with FFMPEG)</span>
+            </button>
+          </div>
+
+          <div class="engine-error" id="engineError" hidden></div>
+
+          <div id="dropZoneWrap">
+            <input type="file" id="fileInput" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" style="display:none">
+            <div id="dropZone" class="drop-zone">
+              <div class="drop-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+              </div>
+              <div class="drop-title">Drop your video here</div>
+              <div class="drop-sub">or click to browse · MP4 / MOV — H.264 or H265 (HEVC), with audio</div>
+              <div class="drop-sub" style="margin-top:8px;font-weight:600;color:var(--text)">Our recommended bitrate is 10-30 MBPS</div>
+            </div>
+
+            <div class="limit-bar">
+              <div class="limit-bar-track"><div class="limit-bar-fill" id="limitFill"></div></div>
+              <div class="limit-text" id="limitText">0.0 MB / 100 MB · MEMBER</div>
+            </div>
+
+            <div class="scan-view" id="scanView">
+              <div class="sv-item"><div class="sv-lbl">Size</div><div class="sv-val" id="sv-size">—</div></div>
+              <div class="sv-item"><div class="sv-lbl">Resolution</div><div class="sv-val" id="sv-res">—</div></div>
+              <div class="sv-item"><div class="sv-lbl">Duration</div><div class="sv-val" id="sv-dur">—</div></div>
+              <div class="sv-item"><div class="sv-lbl">Health</div><div class="sv-val" id="sv-health" style="color:var(--green)">—</div></div>
+            </div>
+            <div id="scanNote" style="display:none;margin:12px 0 0;font-size:12.5px;color:var(--text-3);text-align:left"></div>
+
+            <div class="action-row">
+              <label id="h264Wrap" title="Apply Handbrake lag-fix pass before optimizing">
+                <input type="checkbox" id="hbConvert">
+                <span>Fix Lag with Handbrake Compression <span style="color:#9cd6ff;font-weight:600">(optional)</span></span>
+              </label>
+              <button class="btn btn-run" id="runBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                Optimize Video
+              </button>
+              <button class="btn btn-clear" id="clearBtn" type="button" style="display:none">Clear</button>
+            </div>
+
+            <div class="usage-row">
+              <div class="usage-avatar" id="usage-avatar">G</div>
+              <div class="usage-label"><b id="usage-tier-label">—</b> · <span id="usage-count">0 / 3</span> uploads used today</div>
+            </div>
+          </div>
+
+          <div id="processingView" style="display:none">
+            <div class="proc-progress">
+              <div class="proc-pct" id="progressPct">0%</div>
+              <div class="proc-stage" id="progressStage">Processing…</div>
+              <div class="progress-track" style="margin-top:18px"><div class="progress-fill" id="progressFill"></div></div>
+              <div class="proc-status" id="procStatus">TIKLOAD ENGINE v2.0</div>
+              <div class="proc-log" id="procLog"></div>
+
+              <div class="proc-actions" id="rtxActions">
+                <button class="btn" id="rtxTestPost" type="button" style="display:none">
+                  <span class="rtx-ap">Auto Post to TikTok</span>
+                  <span class="rtx-sub">(Optional API Integration)</span>
+                </button>
+
+                <div id="rtxTestModal" style="display:none">
+                  <div class="rtx-kicker">Auto Post</div>
+                  <div class="rtx-h1">Post directly to TikTok</div>
+                  <div class="rtx-p">Connect your posting API key to publish with a custom caption.</div>
+                  <div id="rtxKey">
+                    <label class="rtx-lbl" for="rtxApiKey">Publishing API Key</label>
+                    <input id="rtxApiKey" type="password" autocomplete="off" placeholder="Paste your API key">
+                    <button id="rtxKeyGo" class="rtxp" type="button" style="margin-top:12px">Connect Key</button>
+                  </div>
+                  <div id="rtxPanel" style="display:none">
+                    <div class="rtx-p" style="color:var(--green);margin-bottom:8px">Connected as <b id="rtxUser">@tikload_creator</b></div>
+                    <label class="rtx-lbl" for="rtxCaption">Caption</label>
+                    <textarea id="rtxCaption" maxlength="2200" placeholder="Write a caption… #hashtags"></textarea>
+                    <div id="rtxCount" class="rtx-count">0 / 2200</div>
+                    <button id="rtxPostNow" class="rtxp" type="button">Post to TikTok</button>
+                  </div>
+                  <div id="rtxTestMsg" class="rtx-ok"></div>
+                </div>
+
+                <button class="btn btn-dl" id="dlBtn" type="button" style="display:none" disabled>Download Optimized Video</button>
+                <button class="btn btn-again" id="againBtn" type="button" style="display:none">Optimize Another</button>
+              </div>
+
+              <div class="ios-note-box">
+                <div style="margin-bottom:6px;text-align:center"><b style="text-decoration:underline">IMPORTANT NOTES</b></div>
+                <div>• <b>iOS Users:</b> To preserve 60/120 FPS, upload your video from the Files app instead of the photo gallery.</div>
+              </div>
+
+              <div style="margin-top:16px">
+                <button class="btn btn-clear" id="cancelBtn" type="button">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ══════════════ VIEW: HOW TO USE ══════════════ -->
+  <section class="view" data-view="howto">
+    <header class="page-hero container">
+      <div class="hero-badge"><i></i><span data-brand-method>TikLoad Method</span> · Guide</div>
+      <h1>How to Use<span>.</span></h1>
+      <p class="hero-sub">Three simple steps to upload crisp 1080p / 4K videos without heavy compression.</p>
+    </header>
+    <main class="container">
+      <section class="section">
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">STEP 01</div>
+            <h3>Export Clean Source</h3>
+            <p>Export your edit as MP4 or MOV (H.264 or HEVC) at 10-30 Mbps and constant 60 FPS (or 120 FPS on Premium).</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">STEP 02</div>
+            <h3>Optimize in TikLoad</h3>
+            <p>Drop your clip in TikTok Optimizer, pick Original or FFMPEG engine, and click Optimize Video.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">STEP 03</div>
+            <h3>Upload Unmodified</h3>
+            <p>Download the optimized file and upload directly via TikTok Web or App without trimming or adding in-app filters.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ══════════════ VIEW: ANALYTICS ══════════════ -->
+  <section class="view" data-view="analytics">
+    <header class="page-hero container">
+      <div class="hero-badge"><i></i><span data-brand-method>TikLoad</span> · Analytics</div>
+      <h1>TikTok Analyzer<span>.</span></h1>
+      <p class="hero-sub">Inspect any TikTok video's metadata, engagement stats, and technical specs.</p>
+    </header>
+
+    <div class="analytics-section">
+      <div class="container">
+        <div class="patcher-card">
+          <div class="tt-engine-label">
+            <div class="tt-engine-dot"></div>
+            <span class="tt-engine-name">TikTok Analyzer</span>
+            <span class="tt-engine-ver" data-brand-ver>v2.0</span>
+          </div>
+          <p style="font-size:13.5px;color:var(--text-3);margin:0 0 14px">Paste a TikTok video link to check its quality, FPS, region and status.</p>
+          <div class="tt-input-row">
+            <div class="tt-input-wrap">
+              <input type="url" id="ttUrlInput" class="tt-input" placeholder="https://www.tiktok.com/@user/video/…" autocomplete="off">
+            </div>
+            <button class="btn-tt-analyze" id="ttAnalyzeBtn" type="button">Analyze</button>
+          </div>
+          <div class="tt-loading" id="ttLoading"><div class="tt-spinner"></div><div class="tt-loading-text">Fetching video data…</div></div>
+          <div class="tt-error" id="ttError"></div>
+          <div class="tt-result" id="ttResult">
+            <div class="an-note" id="ttDemoNote" style="display:none"></div>
+            <div class="tt-profile-row">
+              <div class="tt-thumb" id="ttAvatar">T</div>
+              <div class="tt-author-info">
+                <div class="tt-author-name" id="ttAuthorName">—</div>
+                <div class="tt-author-handle"><span id="ttHandle">—</span> <span class="tt-account-badge" id="ttAccountBadge">PUBLIC</span></div>
+              </div>
+            </div>
+            <div class="tt-meta-row">
+              <span class="tt-meta-item">Duration: <b id="ttDuration">—</b></span>
+              <span class="tt-meta-item">Uploaded: <b id="ttUploadedAt">—</b></span>
+            </div>
+            <div class="tt-title-box">
+              <div class="tt-title-text" id="ttTitle">—</div>
+              <div class="tt-hashtags" id="ttHashtags"></div>
+            </div>
+            <div class="scan-view show" style="margin-bottom:16px">
+              <div class="sv-item"><div class="sv-lbl">Views</div><div class="sv-val" id="st-views">—</div></div>
+              <div class="sv-item"><div class="sv-lbl">Likes</div><div class="sv-val" id="st-likes">—</div></div>
+              <div class="sv-item"><div class="sv-lbl">Comments</div><div class="sv-val" id="st-comments">—</div></div>
+              <div class="sv-item"><div class="sv-lbl">Shares</div><div class="sv-val" id="st-shares">—</div></div>
+            </div>
+            <div class="tt-tech-row">
+              <div class="tt-tech"><div class="tt-tech-lbl">Resolution</div><div class="tt-tech-val" id="tech-res">—</div></div>
+              <div class="tt-tech"><div class="tt-tech-lbl">FPS</div><div class="tt-tech-val" id="tech-fps">—</div></div>
+              <div class="tt-tech"><div class="tt-tech-lbl">Engine</div><div class="tt-tech-val" id="tech-engine">—</div></div>
+              <div class="tt-tech"><div class="tt-tech-lbl">File Size</div><div class="tt-tech-val" id="tech-size">—</div></div>
+              <div class="tt-tech"><div class="tt-tech-lbl">Codec</div><div class="tt-tech-val" id="ttCodec">—</div></div>
+              <div class="tt-tech"><div class="tt-tech-lbl">Region</div><div class="tt-tech-val" id="ttRegion">—</div></div>
+              <div class="tt-tech"><div class="tt-tech-lbl">Shadow Ban</div><div class="tt-tech-val" id="ttShadowBan">—</div></div>
+              <div class="tt-tech"><div class="tt-tech-lbl">Status</div><div class="tt-tech-val" id="tech-status" style="color:var(--green)">—</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="patcher-card" style="margin-top:22px">
+          <div class="tt-engine-label">
+            <div class="tt-engine-dot"></div>
+            <span class="tt-engine-name">Best Upload Times</span>
+            <span class="tt-engine-ver" data-brand-ver>v2.0</span>
+          </div>
+          <p style="font-size:13.5px;color:var(--text-3);margin:0 0 14px">Enter your TikTok username to see when your posts perform best.</p>
+          <div class="tt-input-row">
+            <div class="tt-input-wrap">
+              <input type="text" id="btUsername" class="tt-input" placeholder="@yourusername" autocomplete="off">
+            </div>
+            <button class="btn-tt-analyze" id="btCheckBtn" type="button">Check</button>
+          </div>
+          <div class="tt-loading" id="btLoading"><div class="tt-spinner"></div><div class="tt-loading-text">Analyzing schedule…</div></div>
+          <div class="tt-error" id="btError"></div>
+          <div id="btResult" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ VIEW: TIERS ══════════════ -->
+  <section class="view" data-view="tiers">
+    <header class="page-hero container">
+      <div class="hero-badge"><i></i><span data-brand-method>TikLoad Method</span> · Engine v2</div>
+      <h1>Choose Your Tier<span>.</span></h1>
+      <p class="hero-sub">Higher tiers unlock larger files, 4K 120 FPS uploads, and unlimited daily quotas.</p>
+    </header>
+    <main class="container">
+      <section class="section">
+        <div class="tier-grid">
+          <div class="tier-card" data-tier="member">
+            <span class="tier-key">MEMBER</span>
+            <div class="tier-name">Free</div>
+            <div class="tier-sub">Starter community access</div>
+            <div class="tier-feats">
+              <div class="feat"><svg class="f-ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><b>100 MB</b> file size</div>
+              <div class="feat"><svg class="f-ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><b>1080p</b> max resolution</div>
+              <div class="feat"><svg class="f-ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><b>60 FPS</b> max framerate</div>
+              <div class="feat"><svg class="f-ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><b>3 / DAY</b> uploads</div>
+              <div class="feat no"><svg class="f-ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>Priority queue</div>
+            </div>
+            <a class="tier-btn" data-social-key="discord" data-base-label="Join Server" href="#social-discord">Join Server</a>
+          </div>
+
+          <div class="tier-card" data-tier="booster">
+            <span class="tier-key">BOOSTER</span>
+            <div class="tier-name">Booster</div>
+            <div class="tier-sub">Community booster tier</div>
+            <div class="tier-feats">
+              <div class="feat"><svg class="f-ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><b>200 MB</b> file size</div>
+              <div class="feat"><svg class="f-ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><b>1440p</b> max resolution</div>
+              <div class="feat"><svg class="f-ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><b>60 FPS</b> max framerate</div>
+              <div class="feat"><svg class="f-ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><b>5 / DAY</b> uploads</div>
+              <div class="feat no"><svg class="f-ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>4K 120 FPS preset</div>
+            </div>
+            <a class="tier-btn" data-social-key="discord" data-base-label="Boost Server" href="#social-discord">Boost Server</a>
+          </div>
+
+          <div class="tier-card featured" data-tier="donor">
+            <span class="rec-chip">Best value</span>
+            <span class="tier-key">PREMIUM</span>
+            <div class="tier-name">Premium</div>
+            <div class="tier-sub">Full creator toolkit</div>
+            <div class="tier-feats">
+              <div class="feat"><svg class="f-ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><b>Unlimited</b> file size</div>
+              <div class="feat"><svg class="f-ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><b>4K</b> max resolution</div>
+              <div class="feat"><svg class="f-ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><b>120 FPS</b> max framerate</div>
+              <div class="feat"><svg class="f-ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><b>Unlimited</b> uploads</div>
+              <div class="feat"><svg class="f-ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><b>Priority</b> fast queue</div>
+            </div>
+            <a class="tier-btn" data-social-key="discordPremium" data-base-label="Get Premium" href="#social-discord-premium">Get Premium</a>
+          </div>
+        </div>
+
+        <div style="text-align:center">
+          <button class="tier-cta" id="tier-cta" type="button">Sign in to Sync Tier</button>
+        </div>
+        <p class="tier-note">Admins can also override any account's tier directly from the <a href="#admin" data-view-link="admin" style="color:var(--green);text-decoration:underline">Admin Dashboard</a>.</p>
+      </section>
+
+      <section class="section">
+        <div class="section-kicker">Compare</div>
+        <div class="section-title">Full Comparison</div>
+        <div class="table-scroll" style="margin-top:18px">
+          <table class="compare-table">
+            <thead>
+              <tr><th>Feature</th><th class="center tier-th">Free</th><th class="center tier-th">Booster</th><th class="center tier-th">Premium</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>File limit</td><td class="center"><b>100 MB</b></td><td class="center"><b>200 MB</b></td><td class="center yes">Unlimited</td></tr>
+              <tr><td>Daily uploads</td><td class="center"><b>3 / DAY</b></td><td class="center"><b>5 / DAY</b></td><td class="center yes">Unlimited</td></tr>
+              <tr><td>Max resolution</td><td class="center"><b>1080p</b></td><td class="center"><b>1440p</b></td><td class="center"><b>4K</b></td></tr>
+              <tr><td>Max FPS</td><td class="center"><b>60</b></td><td class="center"><b>60</b></td><td class="center"><b>120</b></td></tr>
+              <tr><td>HDR &amp; Dolby Vision</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center yes">✓</td></tr>
+              <tr><td>TikTok Analyzer</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center yes">✓</td></tr>
+              <tr><td>Priority queue</td><td class="center no">✕</td><td class="center no">✕</td><td class="center yes">✓</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ══════════════ VIEW: ADMIN DASHBOARD ══════════════ -->
+  <section class="view" data-view="admin">
+    <header class="page-hero container">
+      <div class="hero-badge"><i></i><span data-brand-method>TikLoad</span> · Control</div>
+      <h1>Admin<span>.</span></h1>
+      <p class="hero-sub">Manage registered users, override tiers, and configure live backend API endpoints.</p>
+    </header>
+
+    <main class="container">
+      <form class="admin-box" id="admin-login-form" style="display:none">
+        <h2>Admin Access</h2>
+        <p>Enter your admin secret (demo default in <code>site-config.js</code>: <b>tikload-admin</b>).</p>
+        <input class="input-field" type="password" id="admin-secret" placeholder="Admin secret" autocomplete="current-password">
+        <button class="btn btn-run" type="submit" style="width:100%;margin-top:12px">Unlock Admin Panel</button>
+        <div class="admin-error" id="admin-error"></div>
+      </form>
+
+      <section id="admin-panel" style="display:none">
+        <div class="section">
+          <div class="section-kicker">API Configuration</div>
+          <div class="section-title">Configurable Backend</div>
+          <div class="admin-config-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+              <span style="font-size:14.5px;color:var(--text-2)">Status: <b id="cfg-mode-badge" class="mono">STANDALONE DEMO MODE</b></span>
+              <span style="font-size:12.5px;color:var(--text-3)">Leave empty for Standalone Mode, or enter your server URL to go live.</span>
+            </div>
+            <div class="admin-config-grid">
+              <div>
+                <label class="admin-config-label" for="cfg-api-base">API Base URL</label>
+                <input class="input-field" id="cfg-api-base" type="url" placeholder="https://api.yourdomain.com">
+              </div>
+              <div>
+                <label class="admin-config-label" for="cfg-patch-base">Patch / Upload Service URL</label>
+                <input class="input-field" id="cfg-patch-base" type="url" placeholder="https://patcher.yourdomain.com">
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center">
+              <button class="btn btn-run btn-xs" id="cfg-save-btn" type="button">Save API Config</button>
+              <button class="btn btn-clear btn-xs" id="cfg-reset-btn" type="button">Reset to site-config.js</button>
+              <span id="cfg-save-msg" style="font-size:13px;color:var(--green)"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-kicker">Users</div>
+          <div class="section-title">Registered Accounts</div>
+          <div class="admin-toolbar">
+            <span class="count" id="admin-count">—</span>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <input class="input-field" id="admin-search" type="search" placeholder="Search user, email, provider…" style="width:240px;padding:9px 12px;font-size:13.5px">
+              <button class="btn btn-clear btn-xs" id="admin-refresh" type="button">Refresh</button>
+              <button class="btn btn-clear btn-xs" id="admin-logout" type="button">Lock Admin</button>
+            </div>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Optimizations</th>
+                  <th>Tier Override</th>
+                  <th>Joined</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ══════════════ VIEW: LOGIN ══════════════ -->
+  <section class="view" data-view="login">
+    <div class="login-card">
+      <h1>Sign in to <span data-brand-name>TikLoad</span></h1>
+      <p>Choose a provider to sync your tier and daily optimization quota.</p>
+      <button class="btn btn-discord" type="button" data-auth-provider="discord" style="width:100%;margin-bottom:10px">Sign in with Discord</button>
+      <button class="btn btn-tg" type="button" data-auth-provider="telegram" style="width:100%;margin-bottom:10px">Sign in with Telegram</button>
+      <button class="btn btn-google" type="button" data-auth-provider="google" style="width:100%;margin-bottom:10px">Sign in with Google</button>
+      <button class="btn btn-mail" type="button" data-open-email-login="1" style="width:100%">Sign in with Email</button>
+    </div>
+  </section>
+
+  <!-- ══════════════ VIEW: PRIVACY & TERMS ══════════════ -->
+  <section class="view" data-view="privacy">
+    <header class="page-hero container">
+      <div class="hero-badge"><i></i>Legal</div>
+      <h1>Privacy Policy<span>.</span></h1>
+    </header>
+    <main class="container">
+      <div class="legal-card">
+        <p>When running in Standalone Demo Mode, TikLoad stores your demo session, tier overrides, and chat history strictly in your own browser's <code>localStorage</code>.</p>
+        <p>When connected to your configured backend API (<code>API.BASE_URL</code> in <code>site-config.js</code>), authentication tokens and uploaded video streams are handled according to your server policy.</p>
+      </div>
+    </main>
+  </section>
+
+  <section class="view" data-view="terms">
+    <header class="page-hero container">
+      <div class="hero-badge"><i></i>Legal</div>
+      <h1>Terms of Use<span>.</span></h1>
+    </header>
+    <main class="container">
+      <div class="legal-card">
+        <ul>
+          <li>TikLoad is an independent video optimization &amp; analytics interface and is not affiliated with TikTok.</li>
+          <li>Only upload and process media that you own or have permission to distribute.</li>
+          <li>Replace all dummy links and configure your own API credentials before production use.</li>
+        </ul>
+      </div>
+    </main>
+  </section>
+
+  <!-- Support CTA -->
+  <section class="socials-section" id="support-ticket">
+    <h2 class="socials-title">Any issues? Contact us</h2>
+    <div class="socials-row" style="display:flex;justify-content:center">
+      <a class="social-btn" data-social-key="supportTicket" href="#support-ticket" style="width:auto;min-width:260px;background:#5865F2;border-color:#5865F2;color:#fff">
+        Open a Support Ticket
+      </a>
+    </div>
+  </section>
+
+  <!-- Dummy Socials (configurable in site-config.js) -->
+  <section class="socials-section">
+    <h2 class="socials-title">Follow <span data-brand-name>TikLoad</span></h2>
+    <div class="socials-row">
+      <a class="social-btn" data-social-key="tiktok" href="#social-tiktok" aria-label="TikTok">TikTok</a>
+      <a class="social-btn" data-social-key="youtube" href="#social-youtube" aria-label="YouTube">YouTube</a>
+      <a class="social-btn" data-social-key="discord" href="#social-discord" aria-label="Discord">Discord</a>
+      <a class="social-btn" data-social-key="telegram" href="#social-telegram" aria-label="Telegram">Telegram</a>
+      <a class="social-btn" data-social-key="instagram" href="#social-instagram" aria-label="Instagram">Instagram</a>
+      <a class="social-btn" data-social-key="whatsapp" href="#social-whatsapp" aria-label="WhatsApp">WhatsApp</a>
+      <a class="social-btn" data-social-key="linktree" href="#social-linktree" aria-label="Linktree">Linktree</a>
+    </div>
+  </section>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-cols">
+    <div class="footer-brand">
+      <img class="footer-brand-logo" src="assets/logo.svg" alt="TikLoad">
+      <b class="footer-brand-name" data-brand-name>TikLoad</b>
+      <p>Full quality TikTok uploads</p>
+      <p>TikTok Optimizer</p>
+    </div>
+    <div class="footer-col">
+      <h4>Products</h4>
+      <a href="#patcher" data-view-link="patcher">TikTok Optimizer</a>
+      <a href="#analytics" data-view-link="analytics">Video Checker</a>
+      <a href="#tiers" data-view-link="tiers">Tiers &amp; Plans</a>
+      <a href="#admin" data-view-link="admin">Admin Dashboard</a>
+    </div>
+    <div class="footer-col">
+      <h4>Guides</h4>
+      <a href="#howto" data-view-link="howto">How to use</a>
+      <a data-social-key="guideBypass" href="#howto">Bypass TikTok Compression</a>
+      <a data-social-key="guide4k120" href="#howto">4K 120FPS Upload</a>
+      <a href="#privacy" data-view-link="privacy">Privacy Policy</a>
+      <a href="#terms" data-view-link="terms">Terms of Use</a>
+    </div>
+    <div class="footer-cols-2">
+      <div class="footer-col">
+        <h4>Community</h4>
+        <a data-social-key="discord" href="#social-discord">Discord</a>
+        <a data-social-key="telegram" href="#social-telegram">Telegram</a>
+        <a href="#support-ticket">Contact us</a>
+      </div>
+      <div class="footer-col">
+        <h4>Socials</h4>
+        <a data-social-key="youtube" href="#social-youtube">YouTube</a>
+        <a data-social-key="tiktok" href="#social-tiktok">TikTok</a>
+        <a data-social-key="instagram" href="#social-instagram">Instagram</a>
+        <a data-social-key="whatsapp" href="#social-whatsapp">WhatsApp</a>
+        <a data-social-key="linktree" href="#social-linktree">Linktree</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-payments">
+    <h4>We accept</h4>
+    <div class="pay-badges">
+      <span class="pay-badge"><span class="pv-visa">VISA</span></span>
+      <span class="pay-badge">Mastercard</span>
+      <span class="pay-badge"><span class="pv-paypal"><span class="c1">Pay</span><span class="c2">Pal</span></span></span>
+      <span class="pay-badge">Apple Pay</span>
+      <span class="pay-badge">Google Pay</span>
+      <span class="pay-badge">Crypto</span>
+      <span class="pay-badge">Wise</span>
+    </div>
+  </div>
+  <div class="footer-bottom">Not affiliated with TikTok. Use responsibly. · <span data-brand-ver>v2.0</span></div>
+</footer>
+
+<!-- Mobile Bottom Nav -->
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <a class="bn-item" href="#dashboard" data-nav="dashboard" data-view-link="dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+    <span>Home</span>
+  </a>
+  <a class="bn-item active" href="#patcher" data-nav="patcher" data-view-link="patcher">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+    <span>Optimizer</span>
+  </a>
+  <a class="bn-item" href="#analytics" data-nav="analytics" data-view-link="analytics">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><rect x="7" y="10" width="3" height="7" rx="1"></rect><rect x="12" y="6" width="3" height="11" rx="1"></rect><rect x="17" y="13" width="3" height="4" rx="1"></rect></svg>
+    <span>Checker</span>
+  </a>
+  <a class="bn-item" href="#tiers" data-nav="tiers" data-view-link="tiers">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path></svg>
+    <span>Tiers</span>
+  </a>
+  <a class="bn-item" href="#admin" data-nav="admin" data-view-link="admin">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+    <span>Admin</span>
+  </a>
+  <a class="bn-item" id="bn-logout" href="#" style="display:none">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+    <span>Logout</span>
+  </a>
+</nav>
+
+<!-- Sign-in Choice Modal -->
+<div class="login-modal" id="loginModal" role="dialog" aria-modal="true" aria-label="Sign in">
+  <div class="login-modal-card">
+    <button class="login-modal-x" id="loginModalClose" type="button" aria-label="Close">&times;</button>
+    <h2 class="login-modal-title">Sign in to <span data-brand-name>TikLoad</span></h2>
+    <p class="login-modal-sub">Choose a provider (works in Demo Mode without backend, or connects via <code>site-config.js</code>).</p>
+    <button class="btn btn-discord" type="button" data-auth-provider="discord">Sign in with Discord</button>
+    <button class="btn btn-tg" type="button" data-auth-provider="telegram">Sign in with Telegram</button>
+    <button class="btn btn-google" type="button" data-auth-provider="google">Sign in with Google</button>
+    <button class="btn btn-mail" type="button" data-auth-provider="email">Sign in with Email</button>
+
+    <form class="login-email-form" id="modalEmailForm">
+      <input class="input-field" id="modalNameInput" type="text" placeholder="Display name (e.g. naeem_4k)">
+      <input class="input-field" id="modalEmailInput" type="email" placeholder="you@example.com" required>
+      <button class="btn btn-run" type="submit" style="width:100%">Continue with Email</button>
+    </form>
+  </div>
+</div>
+
+<script src="site-config.js"></script>
+<script src="assets/api-client.js" defer></script>
+<script src="assets/app.js" defer></script>
+<script src="assets/chat.js" defer></script>
+</body>
+</html>
