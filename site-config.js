@@ -26,12 +26,14 @@
 
     /* -----------------------------------------------------------------
        Configurable Backend API
-       - Leave BASE_URL empty ("") to run in Standalone / Demo Mode
-         (persists users, logins, uploads, and admin overrides in localStorage).
-       - Set BASE_URL to your server (e.g. "https://api.yourdomain.com")
-         to send live requests to every endpoint below.
+       - MODE: "auto" checks /api/health on the same origin (works
+         automatically on Netlify Functions & `npm run dev`), and falls
+         back to localStorage Demo Mode on static-only hosts.
+       - Set BASE_URL (e.g. "https://your-site.netlify.app") if hosting
+         the frontend separately on GitHub Pages.
        ----------------------------------------------------------------- */
     API: {
+      MODE: "auto",
       BASE_URL: "",
       PATCH_API_URL: "",
       ENCODER_URL: "",
@@ -41,7 +43,7 @@
         health: "/api/health",
         stats: "/api/stats",
         me: "/api/me",
-        loginDiscord: "/api/discord?action=login",
+        loginDiscord: "/api/discord",
         loginTelegramStart: "/api/tg/start",
         loginGoogle: "/api/auth/google/start",
         loginEmail: "/api/auth/email",
@@ -54,6 +56,8 @@
         adminLogin: "/api/admin/login",
         adminUsers: "/api/admin/users",
         adminUpdateTier: "/api/admin/tier",
+        adminResetUsage: "/api/admin/reset-usage",
+        adminDeleteUser: "/api/admin/delete-user",
         adminLogout: "/api/admin/logout",
         tiktokPrepare: "/api/tiktok/prepare",
         tiktokPublish: "/api/tiktok/publish",

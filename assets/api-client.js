@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
-   TikLoad — Configurable API Client & Standalone State Store
-   Routes calls to window.TIKLOAD.API.BASE_URL when configured, or
-   falls back cleanly to localStorage demo state for GitHub Pages.
+   TikLoad — Configurable API Client & Standalone Fallback Store
+   Auto-detects Netlify Functions (/api/*) on the same origin, or
+   uses explicit BASE_URL, or falls back cleanly to localStorage.
    ═══════════════════════════════════════════════════════════════ */
 (function (global) {
   "use strict";
@@ -17,6 +17,8 @@
     booster: { key: "booster", label: "Booster", badge: "BOOSTER", maxMB: 200, dailyLimit: 5, maxRes: "1440p", maxFps: "60 FPS" },
     donor: { key: "donor", label: "Premium", badge: "PREMIUM", maxMB: 0, dailyLimit: null, maxRes: "4K", maxFps: "120 FPS" }
   };
+
+  var _detectedLive = false;
 
   function getCfg() {
     return global.TIKLOAD || {};
@@ -48,7 +50,7 @@
   }
 
   function isLiveMode() {
-    return Boolean(getBaseUrl());
+    return Boolean(getBaseUrl()) || _detectedLive;
   }
 
   function endpoint(key) {
@@ -76,9 +78,7 @@
       }
       var parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed : seedUsers();
-    } catch (e) {
-      return seedUsers();
-    }
+    } catch (e) { return seedUsers(); }
   }
 
   function writeUsers(list) {
@@ -159,6 +159,27 @@
     setApiOverride: setApiOverride,
     endpoint: endpoint,
 
+    detectLiveBackend: function () {
+      if (getBaseUrl()) {
+        _detectedLive = true;
+        return Promise.resolve(true);
+      }
+      var mode = (getCfg().API && getCfg().API.MODE) || "auto";
+      if (mode === "demo") {
+        _detectedLive = false;
+        return Promise.resolve(false);
+      }
+      return requestJson(endpoint("health"))
+        .then(function (res) {
+          _detectedLive = Boolean(res.ok && res.body && res.body.ok);
+          return _detectedLive;
+        })
+        .catch(function () {
+          _detectedLive = false;
+          return false;
+        });
+    },
+
     getHealthAndStats: function () {
       if (isLiveMode()) {
         return Promise.all([
@@ -169,6 +190,7 @@
           var s = res[1].body || {};
           return {
             mode: "live",
+            backend: h.backend || "netlify-functions",
             online: h.ok !== false,
             version: (h.engine && h.engine.version) || "v2.0",
             uptime_sec: (h.engine && h.engine.uptime) || 0,
@@ -225,7 +247,10 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email: emailInput, name: nameInput })
-          }).then(function (r) { return r.body; });
+          }).then(function (r) {
+            if (!r.ok) throw new Error((r.body && r.body.error) || "Email login failed");
+            return r.body;
+          });
         }
       }
 
@@ -267,6 +292,26 @@
       return Promise.resolve({ ok: true });
     },
 
+    authorizePatch: function (sizeBytes) {
+      if (isLiveMode()) {
+        return requestJson(endpoint("authorizePatch"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sizeBytes: sizeBytes })
+        }).then(function (r) {
+          if (!r.ok || r.body.ok === false) {
+            throw new Error((r.body && r.body.error) || ("Authorization failed (HTTP " + r.status + ")"));
+          }
+          return r.body;
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        jobId: "demo_" + Date.now().toString(36),
+        serverPatchMaxBytes: 0
+      });
+    },
+
     recordOptimization: function () {
       if (isLiveMode()) return Promise.resolve({ ok: true });
       var users = readUsers();
@@ -297,7 +342,6 @@
             return r.body;
           });
       }
-      // Standalone structured preview
       var m = /@([A-Za-z0-9_.]+)/.exec(url || "");
       var handle = m ? m[1] : "creator";
       return new Promise(function (resolve) {
@@ -310,7 +354,7 @@
             accountStatus: "PUBLIC",
             duration: "00:24",
             uploadedAt: new Date().toISOString().slice(0, 10),
-            title: "Sample TikTok inspection output (connect live API in site-config.js for real scraping)",
+            title: "Demo preview (deploy on Netlify or run `npm run dev` for live /api/checker/analyze)",
             hashtags: ["#tikload", "#4k60fps", "#nocompression"],
             views: "128.4K",
             likes: "19.2K",
@@ -325,7 +369,7 @@
             shadowBan: "Clean",
             status: "HD Ready"
           });
-        }, 450);
+        }, 350);
       });
     },
 
@@ -352,12 +396,33 @@
               { day: "Sun", time: "19:30", score: "96%", best: true }
             ]
           });
-        }, 400);
+        }, 300);
+      });
+    },
+
+    tiktokPublish: function (jobId, caption, apiKey) {
+      if (!isLiveMode()) {
+        return Promise.resolve({ ok: false, error: "Demo mode: deploy on Netlify to call /api/tiktok/publish." });
+      }
+      return requestJson(endpoint("tiktokPrepare"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jobId: jobId })
+      }).then(function (prep) {
+        if (!prep.ok || !prep.body.ok) throw new Error((prep.body && prep.body.error) || "Prepare failed");
+        return requestJson(endpoint("tiktokPublish"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-User-Key": apiKey || "" },
+          body: JSON.stringify({ stageId: prep.body.stageId, caption: caption })
+        }).then(function (pub) {
+          if (!pub.ok || !pub.body.ok) throw new Error((pub.body && pub.body.error) || "Publish failed");
+          return pub.body;
+        });
       });
     },
 
     isAdminUnlocked: function () {
-      if (isLiveMode()) return true; // server verifies via cookie/session
+      if (isLiveMode()) return true; // server verifies HttpOnly cookie on /api/admin/users
       try { return sessionStorage.getItem(STORE_ADMIN) === "1"; } catch (e) { return false; }
     },
 
@@ -421,6 +486,16 @@
     },
 
     adminResetUsage: function (userId) {
+      if (isLiveMode()) {
+        return requestJson(endpoint("adminResetUsage"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: userId })
+        }).then(function (r) {
+          if (!r.ok) throw new Error((r.body && r.body.error) || "Reset failed");
+          return r.body;
+        });
+      }
       var users = readUsers();
       for (var i = 0; i < users.length; i++) {
         if (users[i].id === userId) {
@@ -433,6 +508,16 @@
     },
 
     adminDeleteUser: function (userId) {
+      if (isLiveMode()) {
+        return requestJson(endpoint("adminDeleteUser"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: userId })
+        }).then(function (r) {
+          if (!r.ok) throw new Error((r.body && r.body.error) || "Delete failed");
+          return r.body;
+        });
+      }
       var users = readUsers().filter(function (u) { return u.id !== userId; });
       writeUsers(users);
       try {

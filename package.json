@@ -1,0 +1,12 @@
+{
+  "name": "tikload-web",
+  "version": "2.0.0",
+  "private": true,
+  "description": "TikLoad TikTok Optimizer, Analyzer, Auth & Admin Dashboard for Netlify",
+  "scripts": {
+    "dev": "node scripts/local-server.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

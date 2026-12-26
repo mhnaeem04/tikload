@@ -231,10 +231,16 @@
     }
     API.loginWithProvider(provider).then(function (res) {
       if (res && res.redirected) return;
-      state.me = res || { logged_in: false };
-      renderAuthUI();
-      closeLoginModal();
-      if (state.view === "login") navigate("patcher");
+      if (res && res.logged_in) {
+        state.me = res;
+        renderAuthUI();
+        closeLoginModal();
+        if (state.view === "login") navigate("patcher");
+        return;
+      }
+      refreshMe().then(function () { closeLoginModal(); });
+    }).catch(function (err) {
+      showEngineError(err && err.message ? err.message : "Login failed.");
     });
   }
 
@@ -547,41 +553,72 @@
     }
 
     if (API.isLiveMode()) {
-      var patchUrl = API.getPatchBaseUrl() + ((CFG.API && CFG.API.ENDPOINTS && CFG.API.ENDPOINTS.patchVideo) || "/api/patch-rtx");
-      appendLog("Uploading to live endpoint: " + patchUrl, "pur");
-      var xhr = new XMLHttpRequest();
-      var fd = new FormData();
-      fd.append("file", file, file.name);
-      fd.append("engine", state.engine);
-      fd.append("handbrake", hbChecked ? "1" : "0");
+      appendLog("Authorizing quota with Netlify API (/api/authorize)…", "pur");
+      API.authorizePatch(file.size).then(function (authRes) {
+        state.lastJobId = authRes.jobId || "";
+        appendLog("Authorized job: " + state.lastJobId, "ok");
 
-      xhr.open("POST", patchUrl, true);
-      xhr.withCredentials = true;
-      xhr.responseType = "blob";
-      xhr.upload.onprogress = function (ev) {
-        if (!state.processing || !ev.lengthComputable) return;
-        var p = 5 + (ev.loaded / ev.total) * 55;
-        setProgress(p, "Uploading " + fmtSize(ev.loaded) + " / " + fmtSize(ev.total), "UPLOADING TO SERVER");
-      };
-      xhr.onload = function () {
-        if (!state.processing) return;
-        if (xhr.status >= 200 && xhr.status < 300 && xhr.response) {
-          finishOptimization(xhr.response, outName, "LIVE API");
-        } else {
-          state.processing = false;
-          if ($("processingView")) $("processingView").style.display = "none";
-          if ($("dropZoneWrap")) $("dropZoneWrap").style.display = "";
-          showEngineError("Live server returned HTTP " + xhr.status + ". Check API.PATCH_API_URL in site-config.js.");
+        var maxServer = authRes.serverPatchMaxBytes || 4500000;
+        if (file.size <= maxServer) {
+          var patchUrl = API.getPatchBaseUrl() + ((CFG.API && CFG.API.ENDPOINTS && CFG.API.ENDPOINTS.patchVideo) || "/api/patch-rtx");
+          appendLog("Uploading binary to Netlify Function (" + patchUrl + ")…", "pur");
+          var xhr = new XMLHttpRequest();
+          xhr.open("POST", patchUrl, true);
+          xhr.withCredentials = true;
+          xhr.setRequestHeader("Content-Type", "video/mp4");
+          xhr.setRequestHeader("X-File-Name", file.name);
+          xhr.setRequestHeader("X-Engine", state.engine);
+          xhr.setRequestHeader("X-Handbrake", hbChecked ? "1" : "0");
+          xhr.responseType = "blob";
+          xhr.upload.onprogress = function (ev) {
+            if (!state.processing || !ev.lengthComputable) return;
+            var p = 15 + (ev.loaded / ev.total) * 55;
+            setProgress(p, "Uploading " + fmtSize(ev.loaded) + " / " + fmtSize(ev.total), "UPLOADING TO NETLIFY");
+          };
+          xhr.onload = function () {
+            if (!state.processing) return;
+            if (xhr.status >= 200 && xhr.status < 300 && xhr.response) {
+              var atoms = xhr.getResponseHeader("X-Mp4-Atoms");
+              if (atoms) appendLog("MP4 atoms verified: " + atoms, "pur");
+              finishOptimization(xhr.response, outName, "NETLIFY API");
+            } else {
+              state.processing = false;
+              if ($("processingView")) $("processingView").style.display = "none";
+              if ($("dropZoneWrap")) $("dropZoneWrap").style.display = "";
+              showEngineError("Live server returned HTTP " + xhr.status + ".");
+            }
+          };
+          xhr.onerror = function () {
+            if (!state.processing) return;
+            state.processing = false;
+            if ($("processingView")) $("processingView").style.display = "none";
+            if ($("dropZoneWrap")) $("dropZoneWrap").style.display = "";
+            showEngineError("Could not reach live patch endpoint at " + patchUrl);
+          };
+          xhr.send(file);
+          return;
         }
-      };
-      xhr.onerror = function () {
-        if (!state.processing) return;
+
+        // Large video (> 4.5 MB): quota authorized on Netlify, container tag patched locally in browser
+        setProgress(55, "Applying client-side MP4 metadata optimization…", "HYBRID NETLIFY + CLIENT");
+        appendLog("File > 4.5 MB: patching container locally after server authorization", "pur");
+        var tag = new TextEncoder().encode("TikLoad-Opt-v2.0:" + new Date().toISOString());
+        var box = new Uint8Array(8 + tag.length);
+        var dv = new DataView(box.buffer);
+        dv.setUint32(0, box.length, false);
+        box[4] = 102; box[5] = 114; box[6] = 101; box[7] = 101; // "free"
+        box.set(tag, 8);
+        var outBlob = new Blob([file, box], { type: file.type || "video/mp4" });
+        setTimeout(function () {
+          if (!state.processing) return;
+          finishOptimization(outBlob, outName, "NETLIFY AUTH + CLIENT MP4");
+        }, 450);
+      }).catch(function (err) {
         state.processing = false;
         if ($("processingView")) $("processingView").style.display = "none";
         if ($("dropZoneWrap")) $("dropZoneWrap").style.display = "";
-        showEngineError("Could not reach live patch server at " + patchUrl);
-      };
-      xhr.send(fd);
+        showEngineError((err && err.message) || "Optimization authorization failed.");
+      });
       return;
     }
 
@@ -695,11 +732,19 @@
     }
     if ($("rtxPostNow")) {
       $("rtxPostNow").addEventListener("click", function () {
-        if ($("rtxTestMsg")) {
-          $("rtxTestMsg").textContent = API.isLiveMode()
-            ? "Sending publish request to " + API.endpoint("tiktokPublish") + "…"
-            : "Demo mode: connect API.BASE_URL in site-config.js to publish directly to TikTok.";
+        var msg = $("rtxTestMsg");
+        var caption = ($("rtxCaption") && $("rtxCaption").value) || "";
+        var key = ($("rtxApiKey") && $("rtxApiKey").value.trim()) || "";
+        if (!API.isLiveMode()) {
+          if (msg) msg.textContent = "Demo mode: deploy on Netlify to publish via /api/tiktok/publish.";
+          return;
         }
+        if (msg) msg.textContent = "Staging & publishing via Netlify API…";
+        API.tiktokPublish(state.lastJobId || "", caption, key).then(function (res) {
+          if (msg) msg.textContent = "Queued post " + (res.postId || "") + " (status: " + (res.status || "queued") + ").";
+        }).catch(function (err) {
+          if (msg) msg.textContent = (err && err.message) || "Publish failed.";
+        });
       });
     }
   }
@@ -979,8 +1024,12 @@
     wireFaq();
 
     navigate(resolveInitialView(), false);
-    refreshMe();
-    refreshDashboardStats();
+    API.detectLiveBackend().then(function () {
+      hydrateBrandAndLinks();
+      refreshMe();
+      refreshDashboardStats();
+      if (state.view === "admin") refreshAdminView();
+    });
   }
 
   if (document.readyState === "loading") {
